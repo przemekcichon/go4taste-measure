@@ -44,8 +44,9 @@ define( 'G4T_MEASURE_URL_PASSTHROUGH', false );
 define( 'G4T_MEASURE_COOKIEBOT_ASYNC', true );
 ```
 
-All blocks are printed on `wp_head` before gtm4wp, in this order: Consent Mode
-default (priority `-1`), Cookiebot modifications (`0`), Cookiebot `uc.js` (`0`).
+All blocks are printed on `wp_head` before gtm4wp, in this order: consent
+source (priority `-2`), Consent Mode default (`-1`), Cookiebot modifications
+(`0`), Cookiebot `uc.js` (`0`).
 
 ## Cookiebot modifications
 
@@ -58,12 +59,25 @@ providers and cards in the Cookiebot dialog. It is off unless listed in
   of the one in the PrestaShop theme
   (`themes/atremtheme/templates/_partials/cookiebot.tpl`). Change both together.
 - The GTM tag "Cookiebot Modifications" must not run on the same pages,
-  otherwise the changes are applied twice.
+  otherwise the changes are applied twice. See "Consent source" below.
+
+## Consent source
+
+When both `cookiebot` (with a valid CBID) and `cookiebot-modifications` are
+enabled, the plugin pushes `{ consent_source: 'page' }` as the first `dataLayer`
+entry (script id `g4t-measure-consent-source`). With only one of them enabled
+nothing is pushed, because the flag blocks both GTM tags.
+
+In GTM, add a Data Layer Variable `consent_source` and a Custom Event trigger
+(event name `.*`, regex matching) with the condition `consent_source` equals
+`page`. Use it as an exception on the "Cookiebot CMP" and "Cookiebot
+Modifications" tags.
 
 ## Script delay plugins
 
 If an optimizer delays JavaScript (e.g. Seraphinite Accelerator on `/blog`),
-exclude the scripts with these ids: `g4t-measure-consent-default`,
+exclude the scripts with these ids: `g4t-measure-consent-source`,
+`g4t-measure-consent-default`,
 `g4t-measure-cookiebot-modifications` and `Cookiebot`.
 
 ## Issues
