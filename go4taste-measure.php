@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Go4Taste Measure
  * Plugin URI:        https://github.com/przemekcichon/go4taste-measure
- * Description:       Consent Mode defaults and Cookiebot early in &lt;head&gt;. Configured with G4T_MEASURE_* constants in wp-config.php.
- * Version:           0.1.0
+ * Description:       Consent Mode defaults, Cookiebot and its dialog modifications early in &lt;head&gt;. Configured with G4T_MEASURE_* constants in wp-config.php.
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Go4Taste Techlab
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'GO4TASTE_MEASURE_VERSION', '0.1.0' );
+define( 'GO4TASTE_MEASURE_VERSION', '0.2.0' );
 define( 'GO4TASTE_MEASURE_PATH', plugin_dir_path( __FILE__ ) );
 
 require_once GO4TASTE_MEASURE_PATH . 'core/config.php';

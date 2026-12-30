@@ -1,7 +1,7 @@
 # Go4Taste Measure
 
-WordPress plugin for go4taste.pl/przepisy that outputs measurement and consent
-tags early in `<head>`.
+WordPress plugin for the go4taste.pl WordPress sites (`/przepisy` and `/blog`)
+that outputs measurement and consent tags early in `<head>`.
 
 Platforms are enabled with constants in `wp-config.php`. There is no admin
 panel. Without `G4T_MEASURE_PLATFORMS` the plugin outputs nothing.
@@ -14,7 +14,7 @@ or one with an invalid type or value, falls back to the default.
 
 | constant | type | default (missing or invalid) | meaning |
 |---|---|---|---|
-| `G4T_MEASURE_PLATFORMS` | `array` | nothing is printed | enabled platforms: `'consent-mode'`, `'cookiebot'` |
+| `G4T_MEASURE_PLATFORMS` | `array` | nothing is printed | enabled platforms: `'consent-mode'`, `'cookiebot'`, `'cookiebot-modifications'` |
 | `G4T_MEASURE_CONSENT_DEFAULTS` | `array` | all 7 keys `'denied'` | overrides for `ad_personalization`, `ad_storage`, `ad_user_data`, `analytics_storage`, `functionality_storage`, `personalization_storage`, `security_storage` → `'granted'` / `'denied'`; unknown keys are ignored |
 | `G4T_MEASURE_CONSENT_WAIT_FOR_UPDATE` | `int` (ms, ≥ 0) | no `wait_for_update` key in `consent default` | how long tags wait for a consent update |
 | `G4T_MEASURE_ADS_DATA_REDACTION` | `bool` | `true` | `gtag('set', 'ads_data_redaction', …)` |
@@ -23,10 +23,10 @@ or one with an invalid type or value, falls back to the default.
 | `G4T_MEASURE_COOKIEBOT_BLOCKING_MODE` | `string` | `'manual'` | `data-blockingmode`: `'manual'` or `'auto'` |
 | `G4T_MEASURE_COOKIEBOT_ASYNC` | `bool` | `true` | `async` attribute on the Cookiebot script |
 
-Production example:
+Example with every platform enabled:
 
 ```php
-define( 'G4T_MEASURE_PLATFORMS', array( 'consent-mode', 'cookiebot' ) );
+define( 'G4T_MEASURE_PLATFORMS', array( 'consent-mode', 'cookiebot', 'cookiebot-modifications' ) );
 define( 'G4T_MEASURE_COOKIEBOT_CBID', 'c03b21af-d095-4884-b122-6f5f7c9baf76' );
 define( 'G4T_MEASURE_COOKIEBOT_BLOCKING_MODE', 'manual' );
 ```
@@ -44,8 +44,42 @@ define( 'G4T_MEASURE_URL_PASSTHROUGH', false );
 define( 'G4T_MEASURE_COOKIEBOT_ASYNC', true );
 ```
 
-Both blocks are printed on `wp_head` before gtm4wp: Consent Mode default at
-priority `-1`, Cookiebot at `0`.
+All blocks are printed on `wp_head` before gtm4wp, in this order: consent
+source (priority `-2`), Consent Mode default (`-1`), Cookiebot modifications
+(`0`), Cookiebot `uc.js` (`0`).
+
+## Cookiebot modifications
+
+Platform `cookiebot-modifications` prints an inline script
+(`g4t-measure-cookiebot-modifications`) that adjusts the cookie tables,
+providers and cards in the Cookiebot dialog. It is off unless listed in
+`G4T_MEASURE_PLATFORMS`.
+
+- The code in `features/cookiebot/cookiebot-modifications.js` is an exact copy
+  of the one in the PrestaShop theme
+  (`themes/atremtheme/templates/_partials/cookiebot.tpl`). Change both together.
+- The GTM tag "Cookiebot Modifications" must not run on the same pages,
+  otherwise the changes are applied twice. See "Consent source" below.
+
+## Consent source
+
+When both `cookiebot` (with a valid CBID) and `cookiebot-modifications` are
+enabled, the plugin pushes `{ consent_source: 'page' }` as the first `dataLayer`
+entry (script id `g4t-measure-consent-source`). With only one of them enabled
+nothing is pushed, because the flag blocks both GTM tags. A site with only
+`cookiebot` must keep the GTM Cookiebot tag off another way (e.g. by URL path).
+
+In GTM, add a Data Layer Variable `consent_source` and a Custom Event trigger
+(event name `.*`, regex matching) with the condition `consent_source` equals
+`page`. Use it as an exception on the "Cookiebot CMP" and "Cookiebot
+Modifications" tags.
+
+## Script delay plugins
+
+If an optimizer delays JavaScript (e.g. Seraphinite Accelerator on `/blog`),
+exclude the scripts with these ids: `g4t-measure-consent-source`,
+`g4t-measure-consent-default`,
+`g4t-measure-cookiebot-modifications` and `Cookiebot`.
 
 ## Issues
 
