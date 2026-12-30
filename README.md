@@ -66,7 +66,8 @@ providers and cards in the Cookiebot dialog. It is off unless listed in
 When both `cookiebot` (with a valid CBID) and `cookiebot-modifications` are
 enabled, the plugin pushes `{ consent_source: 'page' }` as the first `dataLayer`
 entry (script id `g4t-measure-consent-source`). With only one of them enabled
-nothing is pushed, because the flag blocks both GTM tags.
+nothing is pushed, because the flag blocks both GTM tags. A site with only
+`cookiebot` must keep the GTM Cookiebot tag off another way (e.g. by URL path).
 
 In GTM, add a Data Layer Variable `consent_source` and a Custom Event trigger
 (event name `.*`, regex matching) with the condition `consent_source` equals
