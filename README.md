@@ -85,6 +85,8 @@ Platform `gtm` loads the container from
 `{G4T_MEASURE_GTM_SERVER_URL}/gtm.js?id={G4T_MEASURE_GTM_ID}` and starts it with
 `gtag('js', new Date())`.
 
+- `gtm` does not turn on `consent-mode`. Enable both, unless something else sets
+  the consent default before the container starts.
 - Turn off any other snippet that loads the same container (gtm4wp, theme),
   otherwise it loads twice.
 - The container starts before anything gtm4wp or the theme pushes to
