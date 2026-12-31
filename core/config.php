@@ -110,6 +110,32 @@ function g4t_measure_cookiebot_async(): bool {
 }
 
 /**
+ * Google Tag Manager container ID, or '' when missing or malformed.
+ */
+function g4t_measure_gtm_id(): string {
+    if ( ! defined( 'G4T_MEASURE_GTM_ID' ) || ! is_string( G4T_MEASURE_GTM_ID ) ) {
+        return '';
+    }
+
+    return 1 === preg_match( '/^GTM-[A-Z0-9]+$/D', G4T_MEASURE_GTM_ID ) ? G4T_MEASURE_GTM_ID : '';
+}
+
+/**
+ * Base URL that gtm.js is loaded from, without a trailing slash.
+ *
+ * Accepts a domain with an optional path, with or without https://.
+ */
+function g4t_measure_gtm_server_url(): string {
+    if ( defined( 'G4T_MEASURE_GTM_SERVER_URL' ) && is_string( G4T_MEASURE_GTM_SERVER_URL )
+        && 1 === preg_match( '#^(?:https://)?[A-Za-z0-9.-]+(?:/[A-Za-z0-9._~-]+)*/?$#D', G4T_MEASURE_GTM_SERVER_URL )
+    ) {
+        return 'https://' . rtrim( str_replace( 'https://', '', G4T_MEASURE_GTM_SERVER_URL ), '/' );
+    }
+
+    return 'https://www.googletagmanager.com';
+}
+
+/**
  * Value of a boolean constant, or $default when it is missing or not a bool.
  */
 function g4t_measure_bool_constant( string $name, bool $default ): bool {
